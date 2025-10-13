@@ -8,6 +8,8 @@ export default function SignOutButton() {
   const handleSignOut = async () => {
     await signOutUser();
     clearUser();
+    // Clear any other user-related data
+    localStorage.clear();
     console.log("User signed out");
   };
 
