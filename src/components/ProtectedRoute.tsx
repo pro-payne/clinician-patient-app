@@ -1,40 +1,46 @@
-'use client';
+"use client";
 
-import React, { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuthStore } from '@/store/useAuthStore';
+import React, { useEffect } from "react";
+import { useRouter, usePathname } from "next/navigation";
+import { useAuth } from "./AuthProvider";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  mode?: 'protected' | 'guest'; // 'protected' = requires login, 'guest' = unauthenticated only
+  mode?: "protected" | "guest"; // 'protected' = requires login, 'guest' = unauthenticated only
 }
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   children,
-  mode = 'protected',
+  mode = "protected",
 }) => {
-  const user = useAuthStore((state) => state.user);
+  const { user, loading } = useAuth();
   const router = useRouter();
 
+  const pathname = usePathname();
+
   useEffect(() => {
-    if (mode === 'protected' && !user) {
-      // User must be logged in to view protected pages
-      router.replace('/signin');
+    if (loading) return;
+
+    if (mode === "protected" && !user) {
+      router.replace("/signin");
       return;
     }
 
-    if (mode === 'guest' && user) {
-      // Logged-in users cannot view guest-only pages like SignIn
-      router.replace('/dashboard');
+    if (mode === "guest" && user) {
+      console.log("Redirecting logged-in user from guest page to dashboard");
+      router.replace("/dashboard");
     }
-  }, [user, router, mode]);
+  }, [user, loading, router, pathname, mode]);
 
-  // Only render children when the correct condition is met
   const isAuthorized =
-    (mode === 'protected' && !!user) || (mode === 'guest' && !user);   
+    (mode === "protected" && !!user) || (mode === "guest" && !user);
 
-  if (!isAuthorized) {
-    return <p className="text-center mt-10">Redirecting...</p>;
+  if ( loading || !isAuthorized) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-50 dark:bg-zinc-900">
+        <div className="w-16 h-16 border-4 border-blue-500 border-dashed rounded-full animate-spin"></div>
+      </div>
+    );
   }
 
   return <>{children}</>;

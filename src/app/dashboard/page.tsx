@@ -13,7 +13,7 @@ export default function DashboardPage() {
 
   // no redirect here — ProtectedRoute handles it
   return (
-    <ProtectedRoute>
+    <ProtectedRoute mode="protected">
       <div className="min-h-screen bg-gray-50 dark:bg-zinc-900">
         <NavBar />
         <main className="p-6 max-w-5xl mx-auto">

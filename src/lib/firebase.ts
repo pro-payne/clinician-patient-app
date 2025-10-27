@@ -28,8 +28,6 @@ export const signInWithGoogle = async () => {
 
   try {
     const result = await signInWithPopup(auth, provider) as { user: { getIdToken: () => Promise<string> } };
-    // const token = await result.user.getIdToken();
-    // console.log("Token first 10 chars:", token.slice(0, 10));
     return result.user;
   } catch (error) {
     console.error("Error during sign-in:", error);
